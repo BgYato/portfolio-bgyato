@@ -3,6 +3,50 @@
 
 html {
   scroll-behavior: smooth;
+  /* Ajuste suave a cada sección: solo "engancha" cuando el scroll
+     termina cerca del inicio de una, sin bloquear el scroll libre. */
+  scroll-snap-type: y proximity;
+}
+
+.section-snap {
+  scroll-snap-align: start;
+}
+
+/* Textos secundarios que se ocultan en pantallas bajas para que
+   la sección quepa completa (p. ej. laptops de 768px o menos) */
+@media (max-height: 760px) {
+  .short-screen-hidden {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Panel de detalle de proyecto: sube en móvil, entra por la derecha en escritorio */
+@keyframes drawer-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes drawer-left {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.drawer-panel {
+  animation: drawer-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 640px) {
+  .drawer-panel {
+    animation-name: drawer-left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer-panel {
+    animation: none;
+  }
 }
 
 /* Estilo general del scrollbar */
@@ -171,5 +215,51 @@ html {
   }
   100% {
     transform: translateY(0);
+  }
+}
+
+/* ---------- Navidad ---------- */
+.xmas-bulb {
+  width: 7px;
+  height: 11px;
+  margin-top: 4px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb-color);
+  box-shadow: 0 0 6px 1px var(--bulb-color);
+  position: relative;
+  animation: xmas-twinkle 1.8s ease-in-out infinite;
+}
+
+.xmas-bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 1.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: #64748b;
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 8px 2px var(--bulb-color);
+  }
+  50% {
+    opacity: 0.35;
+    box-shadow: 0 0 2px 0 var(--bulb-color);
+  }
+}
+
+@media (max-width: 640px) {
+  .xmas-bulb:nth-child(odd) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb {
+    animation: none;
   }
 }

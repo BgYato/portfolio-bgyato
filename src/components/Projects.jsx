@@ -1,250 +1,347 @@
-import { useRef, useState, useEffect } from "react";
-import { FaChevronLeft, FaChevronRight, FaTimes, FaGithub, FaExternalLinkAlt } from "react-icons/fa";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FaTimes, FaGithub, FaExternalLinkAlt, FaLock, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { projects } from "../utils/projectsData";
+import { useLanguage } from "../i18n/languageContext";
 
-function Projects() {
-  const carouselRef = useRef(null);
-  const [selectedProject, setSelectedProject] = useState(null);
+const HASH_PREFIX = "#proyecto-";
+const findBySlugInHash = () =>
+  window.location.hash.startsWith(HASH_PREFIX)
+    ? projects.find((p) => p.slug === window.location.hash.slice(HASH_PREFIX.length)) ?? null
+    : null;
 
-  const scroll = (direction) => {
-    const { current } = carouselRef;
-    if (current) {
-      const scrollAmount = current.offsetWidth * 0.8;
-      current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      });
-    }
-  };
+// Proyectos por página según el ancho: 3 columnas en escritorio,
+// 2 en tablet y 3 filas compactas en celular.
+const PER_PAGE_QUERIES = [
+  ["(min-width: 1024px)", 3],
+  ["(min-width: 640px)", 2],
+];
+const getPerPage = () =>
+  PER_PAGE_QUERIES.find(([q]) => window.matchMedia(q).matches)?.[1] ?? 3;
 
-  const openDetails = (project) => {
-    setSelectedProject(project);
-    document.body.style.overflow = "hidden";
-  };
-
-  const closeDetails = () => {
-    setSelectedProject(null);
-    document.body.style.overflow = "auto";
-  };
-
-  // Close modal on Escape key
+function usePerPage() {
+  const [perPage, setPerPage] = useState(getPerPage);
   useEffect(() => {
+    const mqls = PER_PAGE_QUERIES.map(([q]) => window.matchMedia(q));
+    const update = () => setPerPage(getPerPage());
+    mqls.forEach((m) => m.addEventListener("change", update));
+    return () => mqls.forEach((m) => m.removeEventListener("change", update));
+  }, []);
+  return perPage;
+}
+
+function ProjectCard({ project, onOpen }) {
+  const { t, tr } = useLanguage();
+  const visibleTech = project.tech.slice(0, 3);
+  const extra = project.tech.length - visibleTech.length;
+
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(project)}
+      className="group text-left w-full sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] flex sm:flex-col overflow-hidden rounded-xl border border-gray-200 dark:border-white/10 bg-white/70 dark:bg-gray-800/40 backdrop-blur-md hover:border-cyan-500/50 dark:hover:border-cyan-400/40 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60 animate-fadeIn"
+      aria-label={`${t("projects.details")}: ${project.title}`}
+    >
+      <div className="relative shrink-0 w-24 sm:w-full aspect-square sm:aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-900/60">
+        <img
+          src={project.image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className={`w-full h-full ${project.imageFit === "contain" ? "object-contain" : "object-cover"} transition-transform duration-500 group-hover:scale-105`}
+        />
+        {project.featured && (
+          <span className="hidden sm:inline absolute top-2 left-2 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-cyan-500 text-black">
+            {t("projects.featured")}
+          </span>
+        )}
+      </div>
+
+      <div className="flex-1 min-w-0 p-3 sm:p-4 flex flex-col gap-1.5 sm:gap-2">
+        <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-white truncate">
+          {project.title}
+        </h3>
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-gray-400 line-clamp-2 leading-snug">
+          {tr(project.summary)}
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5 mt-auto pt-1">
+          {visibleTech.map((tech) => (
+            <span
+              key={tech}
+              className="px-2 py-0.5 text-[10px] rounded border bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-400 dark:border-cyan-500/20"
+            >
+              {tech}
+            </span>
+          ))}
+          {extra > 0 && (
+            <span className="text-[10px] text-slate-500">+{extra}</span>
+          )}
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function ProjectDrawer({ project, onClose }) {
+  const { t, tr } = useLanguage();
+  const closeRef = useRef(null);
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    const previousFocus = document.activeElement;
+    closeRef.current?.focus();
+    document.body.style.overflow = "hidden";
+
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") closeDetails();
+      if (e.key === "Escape") onClose();
+      // Mantener el foco dentro del panel
+      if (e.key === "Tab" && panelRef.current) {
+        const focusables = panelRef.current.querySelectorAll("a[href], button");
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+      previousFocus?.focus?.({ preventScroll: true });
+    };
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-[60] flex justify-end items-end sm:items-stretch">
+      <div
+        className="absolute inset-0 bg-black/40 animate-fadeIn"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <aside
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-drawer-title"
+        className="drawer-panel relative w-full sm:w-[440px] max-h-[85dvh] sm:max-h-none sm:h-full overflow-y-auto bg-white dark:bg-gray-900 border-t sm:border-t-0 sm:border-l border-gray-200 dark:border-white/10 rounded-t-2xl sm:rounded-none shadow-2xl"
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 py-4 bg-white/90 dark:bg-gray-900/90 backdrop-blur border-b border-gray-100 dark:border-white/5">
+          <h3
+            id="project-drawer-title"
+            className="text-lg font-bold text-slate-800 dark:text-white truncate"
+          >
+            {project.title}
+          </h3>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label={t("projects.close")}
+            className="shrink-0 p-2 rounded-full text-slate-500 hover:text-slate-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800 transition cursor-pointer"
+          >
+            <FaTimes />
+          </button>
+        </div>
+
+        <div className="aspect-[16/9] bg-slate-100 dark:bg-slate-950/60">
+          <img
+            src={project.image}
+            alt={project.title}
+            decoding="async"
+            className={`w-full h-full ${project.imageFit === "contain" ? "object-contain" : "object-cover"}`}
+          />
+        </div>
+
+        <div className="p-5 space-y-6">
+          <section>
+            <h4 className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">
+              {t("projects.about")}
+            </h4>
+            <p className="text-slate-700 dark:text-gray-300 leading-relaxed">
+              {tr(project.description)}
+            </p>
+          </section>
+
+          <section>
+            <h4 className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">
+              {t("projects.tech")}
+            </h4>
+            <div className="flex flex-wrap gap-2">
+              {project.tech.map((tech) => (
+                <span
+                  key={tech}
+                  className="px-2.5 py-1 text-xs rounded-full border bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-400 dark:border-cyan-500/20"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </section>
+
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            {project.github ? (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold bg-slate-900 text-white hover:bg-slate-700 dark:bg-white dark:text-black dark:hover:bg-cyan-400 transition"
+              >
+                <FaGithub /> {t("projects.github")}
+              </a>
+            ) : (
+              <span className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm text-slate-500 border border-dashed border-slate-300 dark:border-slate-700">
+                <FaLock size={12} /> {t("projects.privateRepo")}
+              </span>
+            )}
+            {project.demo && (
+              <a
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold border border-cyan-600 text-cyan-700 hover:bg-cyan-50 dark:border-cyan-500 dark:text-cyan-400 dark:hover:bg-cyan-500 dark:hover:text-black transition"
+              >
+                <FaExternalLinkAlt size={12} /> {t("projects.demo")}
+              </a>
+            )}
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function Projects() {
+  const { t } = useLanguage();
+  const perPage = usePerPage();
+  const [page, setPage] = useState(0);
+  const [selected, setSelected] = useState(findBySlugInHash);
+  // true si el panel se abrió con un clic (hay una entrada en el historial)
+  const openedHereRef = useRef(false);
+  const touchStartX = useRef(null);
+
+  const pageCount = Math.ceil(projects.length / perPage);
+  const currentPage = Math.min(page, pageCount - 1);
+  const visible = projects.slice(currentPage * perPage, currentPage * perPage + perPage);
+
+  const goTo = (next) => setPage((next + pageCount) % pageCount);
+
+  // El detalle vive en la URL (#proyecto-slug): se puede compartir
+  // y el botón "atrás" del navegador lo cierra.
+  useEffect(() => {
+    const onHashChange = () => {
+      const project = findBySlugInHash();
+      if (!project) openedHereRef.current = false;
+      setSelected(project);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+
+  // Si se entra con un enlace directo a un proyecto, mostrar la sección
+  useEffect(() => {
+    if (findBySlugInHash()) {
+      document.getElementById("projects")?.scrollIntoView();
+    }
+  }, []);
+
+  const openProject = (project) => {
+    openedHereRef.current = true;
+    window.location.hash = `${HASH_PREFIX.slice(1)}${project.slug}`;
+  };
+
+  const closeProject = useCallback(() => {
+    if (openedHereRef.current) {
+      openedHereRef.current = false;
+      window.history.back(); // dispara hashchange y cierra el panel
+      return;
+    }
+    // Llegó con enlace directo: limpiar el hash sin mover la página
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    setSelected(null);
+  }, []);
+
+  // Deslizar horizontalmente en táctil cambia de página
+  const onTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(dx) > 50) goTo(currentPage + (dx < 0 ? 1 : -1));
+  };
+
+  const arrowClass =
+    "p-2.5 rounded-full border border-slate-300 dark:border-gray-600 text-slate-600 dark:text-gray-300 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-400 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60";
 
   return (
     <section
       id="projects"
-      className="h-screen flex flex-col items-center justify-center px-6 md:px-8 bg-transparent overflow-hidden"
+      className="section-snap min-h-dvh flex flex-col items-center justify-center px-6 md:px-8 pt-20 sm:pt-24 pb-6 sm:pb-10"
     >
-      <div className="text-center mb-10 md:mb-16">
+      <div className="text-center mb-5 md:mb-8">
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors duration-300">
-          Mis <span className="text-cyan-500">Proyectos</span>
+          {t("projects.titleA")} <span className="text-cyan-500">{t("projects.titleB")}</span>
         </h2>
         <div className="h-1 w-16 bg-cyan-500/20 mx-auto mt-4 rounded-full" />
       </div>
 
-      <p className="text-slate-600 dark:text-slate-400 text-center max-w-2xl mb-12 hidden md:block transition-colors duration-300">
-        Una selección de mis trabajos más recientes, enfocados en
-        <span className="text-cyan-600 dark:text-cyan-500 font-semibold"> escalabilidad</span> y
-        <span className="text-cyan-600 dark:text-cyan-500 font-semibold"> diseño intuitivo</span>.
+      <p className="short-screen-hidden text-slate-600 dark:text-slate-400 text-center max-w-2xl mb-8 hidden md:block transition-colors duration-300">
+        {t("projects.subtitle")}
       </p>
 
-      <div className="relative w-full max-w-6xl">
-        {/* Carousel Container */}
+      <div
+        className="w-full max-w-5xl"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        aria-live="polite"
+      >
+        {/* Altura reservada para 3 filas en celular: los controles no saltan */}
         <div
-          ref={carouselRef}
-          className="flex space-x-6 overflow-x-auto scroll-smooth no-scrollbar px-2 py-8 snap-x snap-mandatory select-none"
+          key={`${currentPage}-${perPage}`}
+          className="flex flex-wrap content-start justify-center gap-3 sm:gap-5 min-h-[25rem] sm:min-h-0"
         >
-          {projects.map((project, i) => (
-            <div
-              key={i}
-              className="min-w-[280px] sm:min-w-[320px] md:min-w-[350px] bg-white/70 dark:bg-gray-800/40 backdrop-blur-md border border-gray-200 dark:border-white/10 rounded-xl 
-             shadow-lg dark:shadow-cyan-400/10 
-             hover:shadow-xl hover:scale-[1.02] transition-all duration-300 
-             flex flex-col snap-center h-[460px] overflow-hidden"
-            >
-              {/* Image Section */}
-              <div className="w-full h-44 overflow-hidden rounded-t-xl group">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  loading="lazy"
-                  decoding="async"
-                  className={`w-full h-full ${project.imageFit === "contain" ? "object-contain" : "object-cover"} transition-transform duration-500 group-hover:scale-110`}
-                />
-              </div>
-
-              {/* Card Content - SIMPLIFIED */}
-              <div className="flex-1 p-6 flex flex-col justify-between">
-                <div>
-                  <h3 className="text-lg md:text-xl font-bold mb-2 text-slate-800 dark:text-white line-clamp-2 transition-colors duration-300">
-                    {project.title}
-                  </h3>
-                  <p className="text-slate-600 dark:text-gray-400 text-xs md:text-sm line-clamp-3 leading-relaxed mb-4 transition-colors duration-300">
-                    {project.description}
-                  </p>
-                  
-                  {/* Key Tech Tags */}
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {project.tech.slice(0, 3).map((t, j) => (
-                      <span
-                        key={j}
-                        className="px-2 py-0.5 text-[10px] bg-cyan-500/10 text-cyan-400 rounded border border-cyan-500/20"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                    {project.tech.length > 3 && (
-                      <span className="text-[10px] text-gray-500">+{project.tech.length - 3}</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Actions Layout requested by user */}
-                <div className="flex flex-col space-y-3 mt-auto">
-                  <button
-                    onClick={() => openDetails(project)}
-                    className="w-full px-4 py-2 bg-cyan-600 dark:bg-cyan-500 text-white dark:text-black font-bold rounded-lg hover:bg-cyan-700 dark:hover:bg-cyan-400 transition-colors text-sm cursor-pointer"
-                  >
-                    Ver detalles
-                  </button>
-                  
-                  <div className="flex space-x-2">
-                    {project.github && (
-                      <a
-                        href={project.github}
-                        className="flex-1 px-4 py-2 bg-gray-100 dark:bg-gray-700/50 text-slate-800 dark:text-white font-semibold rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition text-center text-xs flex items-center justify-center gap-2"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <FaGithub /> GitHub
-                      </a>
-                    )}
-                    {project.demo && (
-                      <a
-                        href={project.demo}
-                        className="flex-1 px-4 py-2 bg-gray-100 dark:bg-gray-700/50 text-slate-800 dark:text-white font-semibold rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition text-center text-xs flex items-center justify-center gap-2"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <FaExternalLinkAlt size={12}/> Demo
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
+          {visible.map((project) => (
+            <ProjectCard key={project.slug} project={project} onOpen={openProject} />
           ))}
         </div>
-
-        {/* Navigation Buttons */}
-        <button
-          onClick={() => scroll("left")}
-          className="absolute top-1/2 -translate-y-1/2 left-[-40px] xl:left-[-60px]
-                     bg-gray-900 border border-white/10 p-4 rounded-full text-white 
-                     hover:bg-cyan-500 hover:text-black transition hidden lg:block cursor-pointer"
-          aria-label="Anterior"
-        >
-          <FaChevronLeft />
-        </button>
-
-        <button
-          onClick={() => scroll("right")}
-          className="absolute top-1/2 -translate-y-1/2 right-[-40px] xl:right-[-60px]
-                     bg-gray-900 border border-white/10 p-4 rounded-full text-white 
-                     hover:bg-cyan-500 hover:text-black transition hidden lg:block cursor-pointer"
-          aria-label="Siguiente"
-        >
-          <FaChevronRight />
-        </button>
       </div>
 
-      <div className="flex lg:hidden justify-center mt-4">
-        <span className="text-gray-500 text-2xl animate-pulse">⇆</span>
-      </div>
+      {pageCount > 1 && (
+        <div className="mt-4 sm:mt-6 flex items-center gap-4">
+          <button type="button" onClick={() => goTo(currentPage - 1)} className={arrowClass} aria-label={t("projects.prev")}>
+            <FaChevronLeft size={12} />
+          </button>
 
-      {/* PROJECT DETAILS MODAL */}
-      {selectedProject && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-black/60 dark:bg-black/80 backdrop-blur-md animate-fadeIn transition-colors duration-300"
-          onClick={closeDetails}
-        >
-          <div 
-            className="relative w-full max-w-4xl max-h-[90vh] bg-white dark:bg-gray-900 border border-gray-200 dark:border-white/10 rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row transition-colors duration-300"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Close Button */}
-            <button 
-              onClick={closeDetails}
-              className="absolute top-4 right-4 z-10 p-2 bg-black/50 text-white rounded-full hover:bg-cyan-500 hover:text-black transition cursor-pointer"
-            >
-              <FaTimes size={20} />
-            </button>
-
-            {/* Modal Image */}
-            <div className="w-full md:w-1/2 h-64 md:h-auto overflow-hidden">
-              <img 
-                src={selectedProject.image} 
-                alt={selectedProject.title} 
-                decoding="async"
-                className={`w-full h-full ${selectedProject.imageFit === "contain" ? "object-contain" : "object-cover"}`}
+          <div className="flex items-center gap-2">
+            {Array.from({ length: pageCount }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={t("projects.page")(i + 1, pageCount)}
+                aria-current={i === currentPage ? "true" : undefined}
+                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                  i === currentPage
+                    ? "w-6 bg-cyan-500"
+                    : "w-2 bg-slate-300 dark:bg-slate-600 hover:bg-cyan-500/50"
+                }`}
               />
-            </div>
-
-            {/* Modal Content */}
-            <div className="w-full md:w-1/2 p-6 md:p-10 overflow-y-auto flex flex-col">
-              <h3 className="text-2xl md:text-3xl font-bold text-slate-800 dark:text-white mb-4">
-                {selectedProject.title}
-              </h3>
-              
-              <div className="flex flex-wrap gap-2 mb-6">
-                {selectedProject.tech.map((t, j) => (
-                  <span
-                    key={j}
-                    className="px-3 py-1 text-xs bg-cyan-100 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 rounded-full border border-cyan-200 dark:border-cyan-500/20"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-
-              <div className="prose prose-sm dark:prose-invert max-w-none mb-8">
-                <p className="text-slate-600 dark:text-gray-300 leading-relaxed text-base transition-colors duration-300">
-                  {selectedProject.description}
-                </p>
-              </div>
-
-              <div className="mt-auto flex flex-col sm:flex-row gap-4">
-                {selectedProject.github && (
-                  <a
-                    href={selectedProject.github}
-                    className="flex-1 px-8 py-3 bg-gray-900 dark:bg-white text-white dark:text-black font-bold rounded-xl hover:bg-gray-800 dark:hover:bg-cyan-400 transition-all text-center flex items-center justify-center gap-2"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <FaGithub size={20} /> Ir a GitHub
-                  </a>
-                )}
-                {selectedProject.demo && (
-                  <a
-                    href={selectedProject.demo}
-                    className="flex-1 px-8 py-3 bg-gray-100 dark:bg-gray-800 text-slate-800 dark:text-white font-bold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition border border-gray-300 dark:border-white/10 text-center flex items-center justify-center gap-2"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <FaExternalLinkAlt size={18} /> Ver Demo
-                  </a>
-                )}
-              </div>
-            </div>
+            ))}
           </div>
+
+          <button type="button" onClick={() => goTo(currentPage + 1)} className={arrowClass} aria-label={t("projects.next")}>
+            <FaChevronRight size={12} />
+          </button>
         </div>
       )}
+
+      {selected && <ProjectDrawer project={selected} onClose={closeProject} />}
     </section>
   );
 }

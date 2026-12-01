@@ -6,23 +6,24 @@ import {
   FaInstagram,
   FaYoutube,
 } from "react-icons/fa";
+import { useLanguage } from "../i18n/languageContext";
 
 function Contact() {
+  const { t } = useLanguage();
   return (
     <section
       id="contact"
-      className="h-screen flex flex-col items-center justify-center px-8"
+      className="section-snap min-h-dvh flex flex-col items-center justify-center px-8 pt-24 pb-12"
     >
       <div className="text-center mb-12 lg:mb-20">
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors duration-300">
-          Mi <span className="text-cyan-500">Contacto</span>
+          {t("contact.titleA")} <span className="text-cyan-500">{t("contact.titleB")}</span>
         </h2>
         <div className="h-1 w-16 bg-cyan-500/20 mx-auto mt-4 rounded-full" />
       </div>
 
       <p className="text-slate-600 dark:text-slate-400 text-center max-w-2xl mb-12 transition-colors duration-300">
-        ¿Quieres ponerte en contacto conmigo? Conéctate directamente a través de
-        mis redes sociales:
+        {t("contact.text")}
       </p>
 
       <div className="flex flex-col md:flex-row gap-6 w-full max-w-3xl justify-center items-center">
@@ -63,6 +64,7 @@ function Contact() {
         <a
           href="https://www.youtube.com/@BgYato05"
           target="_blank"
+          rel="noopener noreferrer"
           className="flex items-center justify-center space-x-3 px-6 py-3 
                      w-full md:w-auto bg-gray-100 dark:bg-gray-800 rounded-full border border-gray-200 dark:border-transparent
                      hover:bg-red-600 dark:hover:bg-white hover:text-white dark:hover:text-black hover:border-red-600 dark:hover:border-white transition-colors duration-300 group"
