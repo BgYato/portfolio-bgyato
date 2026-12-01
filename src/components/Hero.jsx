@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Typewriter } from "react-simple-typewriter";
 import { FaEye } from "react-icons/fa";
 import SiteViewsCounter from "./SiteViewsCounter";
+import SantaHat from "./christmas/SantaHat";
 
-function Hero() {
+function Hero({ showXmas = false }) {
   const [lastCommit, setLastCommit] = useState(null);
 
   useEffect(() => {
@@ -46,11 +47,20 @@ function Hero() {
             className="absolute inset-0 w-full h-full object-cover rounded-full 
                  translate-y-[-15%] shadow-xl select-none"
           />
+          {showXmas && (
+            <SantaHat className="absolute w-36 md:w-44 -top-[22%] md:-top-[30%] left-[18%] -rotate-12 animate-fadeIn" />
+          )}
         </div>
       </div>
 
       {/* Texto derecha */}
       <div className="flex-1 text-center md:text-left">
+        {showXmas && (
+          <p className="inline-block mb-3 px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300 border border-red-200 dark:border-red-500/30 animate-fadeIn">
+            🎄 ¡Felices fiestas!
+          </p>
+        )}
+
         <h2 className="text-xl md:text-2xl font-light mb-2 text-slate-600 dark:text-gray-300">Soy</h2>
 
         <h1 className="text-4xl md:text-6xl font-bold mb-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">

@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { FaBars, FaTimes, FaSun, FaMoon } from "react-icons/fa";
+import { FaBars, FaTimes, FaSun, FaMoon, FaRegSnowflake } from "react-icons/fa";
+import ChristmasLights from "./christmas/ChristmasLights";
 
-function Navbar({ isDarkMode, toggleTheme }) {
+function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
   const [open, setOpen] = useState(false);
 
   const links = [
@@ -13,6 +14,19 @@ function Navbar({ isDarkMode, toggleTheme }) {
     { href: "#cv", label: "CV" },
     { href: "#contact", label: "Contacto" },
   ];
+
+  const xmasButton = isXmas && (
+    <button
+      onClick={toggleXmas}
+      className="cursor-pointer p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition text-xl"
+      aria-label={xmasEnabled ? "Desactivar efectos navideños" : "Activar efectos navideños"}
+      title={xmasEnabled ? "Desactivar efectos navideños" : "Activar efectos navideños"}
+    >
+      <FaRegSnowflake
+        className={xmasEnabled ? "text-sky-500 dark:text-sky-300" : "text-slate-400 dark:text-gray-500"}
+      />
+    </button>
+  );
 
   return (
     <nav className="fixed top-0 left-0 w-full bg-white/80 dark:bg-black/30 backdrop-blur-md z-50 transition-colors duration-300 border-b border-gray-200 dark:border-transparent">
@@ -37,6 +51,7 @@ function Navbar({ isDarkMode, toggleTheme }) {
             ))}
           </ul>
           
+          {xmasButton}
           <button
             onClick={toggleTheme}
             className="cursor-pointer p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition"
@@ -48,6 +63,7 @@ function Navbar({ isDarkMode, toggleTheme }) {
 
         {/* Controles para Móvil */}
         <div className="md:hidden flex items-center space-x-4 relative z-50">
+          {xmasButton}
           <button
             onClick={toggleTheme}
             className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition text-xl"
@@ -64,6 +80,8 @@ function Navbar({ isDarkMode, toggleTheme }) {
           </button>
         </div>
       </div>
+
+      {isXmas && xmasEnabled && !open && <ChristmasLights />}
 
       {/* Menú Móvil */}
       {open && (

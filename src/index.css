@@ -173,3 +173,49 @@ html {
     transform: translateY(0);
   }
 }
+
+/* ---------- Navidad ---------- */
+.xmas-bulb {
+  width: 7px;
+  height: 11px;
+  margin-top: 4px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb-color);
+  box-shadow: 0 0 6px 1px var(--bulb-color);
+  position: relative;
+  animation: xmas-twinkle 1.8s ease-in-out infinite;
+}
+
+.xmas-bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 1.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: #64748b;
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 8px 2px var(--bulb-color);
+  }
+  50% {
+    opacity: 0.35;
+    box-shadow: 0 0 2px 0 var(--bulb-color);
+  }
+}
+
+@media (max-width: 640px) {
+  .xmas-bulb:nth-child(odd) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb {
+    animation: none;
+  }
+}
