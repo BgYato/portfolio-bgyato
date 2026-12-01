@@ -12,6 +12,14 @@ html {
   scroll-snap-align: start;
 }
 
+/* Textos secundarios que se ocultan en pantallas bajas para que
+   la sección quepa completa (p. ej. laptops de 768px o menos) */
+@media (max-height: 760px) {
+  .short-screen-hidden {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

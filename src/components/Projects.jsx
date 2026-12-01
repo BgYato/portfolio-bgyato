@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FaTimes, FaGithub, FaExternalLinkAlt, FaLock, FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { FaTimes, FaGithub, FaExternalLinkAlt, FaLock, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { projects } from "../utils/projectsData";
 import { useLanguage } from "../i18n/languageContext";
 
@@ -8,6 +8,26 @@ const findBySlugInHash = () =>
   window.location.hash.startsWith(HASH_PREFIX)
     ? projects.find((p) => p.slug === window.location.hash.slice(HASH_PREFIX.length)) ?? null
     : null;
+
+// Proyectos por página según el ancho: 3 columnas en escritorio,
+// 2 en tablet y 3 filas compactas en celular.
+const PER_PAGE_QUERIES = [
+  ["(min-width: 1024px)", 3],
+  ["(min-width: 640px)", 2],
+];
+const getPerPage = () =>
+  PER_PAGE_QUERIES.find(([q]) => window.matchMedia(q).matches)?.[1] ?? 3;
+
+function usePerPage() {
+  const [perPage, setPerPage] = useState(getPerPage);
+  useEffect(() => {
+    const mqls = PER_PAGE_QUERIES.map(([q]) => window.matchMedia(q));
+    const update = () => setPerPage(getPerPage());
+    mqls.forEach((m) => m.addEventListener("change", update));
+    return () => mqls.forEach((m) => m.removeEventListener("change", update));
+  }, []);
+  return perPage;
+}
 
 function ProjectCard({ project, onOpen }) {
   const { t, tr } = useLanguage();
@@ -18,7 +38,7 @@ function ProjectCard({ project, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(project)}
-      className="group text-left w-full flex sm:flex-col overflow-hidden rounded-xl border border-gray-200 dark:border-white/10 bg-white/70 dark:bg-gray-800/40 backdrop-blur-md hover:border-cyan-500/50 dark:hover:border-cyan-400/40 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60 animate-fadeIn"
+      className="group text-left w-full sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] flex sm:flex-col overflow-hidden rounded-xl border border-gray-200 dark:border-white/10 bg-white/70 dark:bg-gray-800/40 backdrop-blur-md hover:border-cyan-500/50 dark:hover:border-cyan-400/40 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60 animate-fadeIn"
       aria-label={`${t("projects.details")}: ${project.title}`}
     >
       <div className="relative shrink-0 w-24 sm:w-full aspect-square sm:aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-900/60">
@@ -197,10 +217,18 @@ function ProjectDrawer({ project, onClose }) {
 
 function Projects() {
   const { t } = useLanguage();
-  const [showAll, setShowAll] = useState(false);
+  const perPage = usePerPage();
+  const [page, setPage] = useState(0);
   const [selected, setSelected] = useState(findBySlugInHash);
   // true si el panel se abrió con un clic (hay una entrada en el historial)
   const openedHereRef = useRef(false);
+  const touchStartX = useRef(null);
+
+  const pageCount = Math.ceil(projects.length / perPage);
+  const currentPage = Math.min(page, pageCount - 1);
+  const visible = projects.slice(currentPage * perPage, currentPage * perPage + perPage);
+
+  const goTo = (next) => setPage((next + pageCount) % pageCount);
 
   // El detalle vive en la URL (#proyecto-slug): se puede compartir
   // y el botón "atrás" del navegador lo cierra.
@@ -237,51 +265,80 @@ function Projects() {
     setSelected(null);
   }, []);
 
-  const featured = projects.filter((p) => p.featured);
-  const visible = showAll ? projects : featured;
+  // Deslizar horizontalmente en táctil cambia de página
+  const onTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(dx) > 50) goTo(currentPage + (dx < 0 ? 1 : -1));
+  };
+
+  const arrowClass =
+    "p-2.5 rounded-full border border-slate-300 dark:border-gray-600 text-slate-600 dark:text-gray-300 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-400 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/60";
 
   return (
     <section
       id="projects"
-      className="section-snap min-h-dvh flex flex-col items-center justify-center px-6 md:px-8 pt-24 pb-12"
+      className="section-snap min-h-dvh flex flex-col items-center justify-center px-6 md:px-8 pt-20 sm:pt-24 pb-6 sm:pb-10"
     >
-      <div className="text-center mb-6 md:mb-10">
+      <div className="text-center mb-5 md:mb-8">
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors duration-300">
           {t("projects.titleA")} <span className="text-cyan-500">{t("projects.titleB")}</span>
         </h2>
         <div className="h-1 w-16 bg-cyan-500/20 mx-auto mt-4 rounded-full" />
       </div>
 
-      <p className="text-slate-600 dark:text-slate-400 text-center max-w-2xl mb-8 md:mb-10 hidden md:block transition-colors duration-300">
+      <p className="short-screen-hidden text-slate-600 dark:text-slate-400 text-center max-w-2xl mb-8 hidden md:block transition-colors duration-300">
         {t("projects.subtitle")}
       </p>
 
-      <div className="w-full max-w-5xl grid gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((project) => (
-          <ProjectCard key={project.slug} project={project} onOpen={openProject} />
-        ))}
+      <div
+        className="w-full max-w-5xl"
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        aria-live="polite"
+      >
+        {/* Altura reservada para 3 filas en celular: los controles no saltan */}
+        <div
+          key={`${currentPage}-${perPage}`}
+          className="flex flex-wrap content-start justify-center gap-3 sm:gap-5 min-h-[25rem] sm:min-h-0"
+        >
+          {visible.map((project) => (
+            <ProjectCard key={project.slug} project={project} onOpen={openProject} />
+          ))}
+        </div>
       </div>
 
-      {projects.length > featured.length && (
-        <button
-          type="button"
-          onClick={() => {
-            if (showAll) document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-            setShowAll((v) => !v);
-          }}
-          aria-expanded={showAll}
-          className="mt-6 md:mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold border border-slate-300 dark:border-gray-600 text-slate-700 dark:text-gray-300 hover:border-cyan-500 hover:text-cyan-600 dark:hover:text-cyan-400 transition cursor-pointer"
-        >
-          {showAll ? (
-            <>
-              {t("projects.showLess")} <FaChevronUp size={12} />
-            </>
-          ) : (
-            <>
-              {t("projects.showAll")} ({projects.length}) <FaChevronDown size={12} />
-            </>
-          )}
-        </button>
+      {pageCount > 1 && (
+        <div className="mt-4 sm:mt-6 flex items-center gap-4">
+          <button type="button" onClick={() => goTo(currentPage - 1)} className={arrowClass} aria-label={t("projects.prev")}>
+            <FaChevronLeft size={12} />
+          </button>
+
+          <div className="flex items-center gap-2">
+            {Array.from({ length: pageCount }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={t("projects.page")(i + 1, pageCount)}
+                aria-current={i === currentPage ? "true" : undefined}
+                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                  i === currentPage
+                    ? "w-6 bg-cyan-500"
+                    : "w-2 bg-slate-300 dark:bg-slate-600 hover:bg-cyan-500/50"
+                }`}
+              />
+            ))}
+          </div>
+
+          <button type="button" onClick={() => goTo(currentPage + 1)} className={arrowClass} aria-label={t("projects.next")}>
+            <FaChevronRight size={12} />
+          </button>
+        </div>
       )}
 
       {selected && <ProjectDrawer project={selected} onClose={closeProject} />}

@@ -44,7 +44,7 @@ function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
         </div>
 
         {/* Enlaces de Navegación */}
-        <div className="hidden md:flex items-center space-x-4 lg:space-x-6">
+        <div className="hidden lg:flex items-center space-x-4 lg:space-x-6">
           <ul className="flex space-x-6 lg:space-x-8 text-base lg:text-lg font-medium">
             {links.map((link, i) => (
               <li key={i}>
@@ -71,7 +71,7 @@ function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
         </div>
 
         {/* Controles para Móvil */}
-        <div className="md:hidden flex items-center space-x-2 relative z-50">
+        <div className="lg:hidden flex items-center space-x-2 relative z-50">
           {langButton}
           {xmasButton}
           <button
@@ -98,7 +98,7 @@ function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
 
       {/* Menú Móvil */}
       {open && (
-        <div className="md:hidden bg-white/95 dark:bg-black/95 backdrop-blur-xl absolute top-0 left-0 w-full h-dvh flex flex-col justify-center items-center space-y-6 text-2xl transition-colors duration-300">
+        <div className="lg:hidden bg-white/95 dark:bg-black/95 backdrop-blur-xl absolute top-0 left-0 w-full h-dvh flex flex-col justify-center items-center space-y-6 text-2xl transition-colors duration-300">
           {links.map((link, i) => (
             <a
               key={i}

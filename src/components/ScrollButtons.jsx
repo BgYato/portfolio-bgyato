@@ -62,7 +62,7 @@ function ScrollButtons({ hidden = false }) {
     "p-3 bg-black/40 cursor-pointer text-white rounded-full hover:bg-cyan-500 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400";
 
   return (
-    <div className="fixed right-4 top-1/2 -translate-y-1/2 hidden sm:flex flex-col space-y-6 z-30">
+    <div className="fixed right-4 top-1/2 -translate-y-1/2 hidden lg:flex flex-col space-y-6 z-30">
       <button type="button" onClick={() => go("up")} className={buttonClass} aria-label={t("scroll.up")}>
         <FiChevronUp size={26} />
       </button>
