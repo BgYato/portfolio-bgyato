@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Typewriter } from "react-simple-typewriter";
 import { FaEye } from "react-icons/fa";
 import SiteViewsCounter from "./SiteViewsCounter";
-import SantaHat from "./christmas/SantaHat";
 
 function Hero({ showXmas = false }) {
   const [lastCommit, setLastCommit] = useState(null);
@@ -38,7 +37,7 @@ function Hero({ showXmas = false }) {
         <div className="relative w-64 h-64 md:w-80 md:h-80">
           <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-full rounded-full bg-slate-200 dark:bg-gray-700 transition-colors duration-300"></div>
           <img
-            src="https://imgur.com/tyGkvm3.png"
+            src={showXmas ? "/images/profile-navidad.webp" : "/images/profile.webp"}
             alt="Foto de perfil"
             width="320"
             height="320"
@@ -47,9 +46,6 @@ function Hero({ showXmas = false }) {
             className="absolute inset-0 w-full h-full object-cover rounded-full 
                  translate-y-[-15%] shadow-xl select-none"
           />
-          {showXmas && (
-            <SantaHat className="absolute w-36 md:w-44 -top-[22%] md:-top-[30%] left-[18%] -rotate-12 animate-fadeIn" />
-          )}
         </div>
       </div>
 
