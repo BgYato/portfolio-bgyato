@@ -10,8 +10,8 @@ export const events = [
       "Graduado como Tecnólogo en Análisis y Desarrollo de Software.",
     ],
     images: [
-      "https://imgur.com/oFW3U7R.png",
-      "https://imgur.com/fmT8I8T.png"
+      "/images/projects/otavo.webp",
+      "/images/timeline/2021-2.webp"
     ]
   },
   {
@@ -25,9 +25,9 @@ export const events = [
       "Consigo contrato de aprendizaje en Globant.",
     ],
     images: [
-      "https://imgur.com/FrWrJZy.png",
-      "https://imgur.com/tsrNiOW.png",
-      "https://imgur.com/qi1bmi4.png" 
+      "/images/timeline/2023-1.webp",
+      "/images/timeline/2023-2.webp",
+      "/images/timeline/2023-3.webp" 
     ]
   },
   {
@@ -43,12 +43,12 @@ export const events = [
       "Graduado como Técnico Profesional en Análisis y Desarrollo de Software.",
     ],
     images: [
-      "https://imgur.com/7eA5ofT.png",
-      "https://imgur.com/41kuV0y.png",
-      "https://imgur.com/ncHTBqi.png",
-      "https://imgur.com/BDiJrc2.png",
-      "https://imgur.com/NZG4phB.png",
-      "https://imgur.com/OhyhI7v.png"
+      "/images/timeline/2024-1.webp",
+      "/images/timeline/2024-2.webp",
+      "/images/timeline/2024-3.webp",
+      "/images/timeline/2024-4.webp",
+      "/images/timeline/2024-5.webp",
+      "/images/timeline/2024-6.webp"
     ]
   },
   {

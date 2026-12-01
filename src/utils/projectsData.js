@@ -5,7 +5,7 @@ export const projects = [
       "Mi primer proyecto creado para una software de ventas para una empresa de bolsos y accesorios para motociclistas.",
     tech: ["PHP", "Bootstrap", "MySQL"],
     github: "https://github.com/BgYato/OTAVO-web.git",
-    image: "https://imgur.com/oFW3U7R.png",
+    image: "/images/projects/otavo.webp",
   },
   {
     title: "OPT - TexOne",
@@ -21,7 +21,7 @@ export const projects = [
       "Java",
     ],
     github: "https://github.com/TexOne-OPT",
-    image: "https://imgur.com/qjObCWL.png",
+    image: "/images/projects/opt-texone.webp",
   },
   {
     title: "LaPlace Transform - APP",
@@ -30,7 +30,7 @@ export const projects = [
     tech: ["React", "Vite", "Flask", "Python", "TailwindCSS", "SimPy"],
     github: "https://github.com/BgYato/LaPlace-Transform-App.git",
     demo: "https://laplace.bgyato.com/",
-    image: "https://imgur.com/UGPPWic.png",
+    image: "/images/projects/laplace.webp",
   },
   {
     title: "Our Projects",
@@ -47,7 +47,7 @@ export const projects = [
       "Redis",
     ],
     github: null,
-    image: "https://imgur.com/hjx67V1.png",
+    image: "/images/projects/our-projects.webp",
   },
   {
     title: "OurDevices",
@@ -75,7 +75,7 @@ export const projects = [
       "Plataforma web integral para la gestión de usuarios y administración de servidores MTA:SA. Permite a los jugadores gestionar sus estadísticas, inventarios y propiedades en tiempo real, integrando una arquitectura de controladores y modelos en PHP con comunicación directa al servidor de juego.",
     tech: ["PHP", "JavaScript", "MySQL", "CSS", "MTA:SA API", "Bootstrap"],
     github: "https://github.com/BgYato/antioquiaroleplaymta",
-    image: "https://imgur.com/rZHQC8F.png",
+    image: "/images/projects/antioquia-rp.webp",
   },
   {
     title: "Authenticator 2FA",
