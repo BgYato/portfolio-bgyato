@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { skills } from "../utils/skillsData";
+import { useLanguage } from "../i18n/languageContext";
 
 const hexToRgb = (hex) => {
   if (typeof hex !== "string") return null;
@@ -128,11 +129,12 @@ function CategoryCard({ cat, delay = 0, className = "" }) {
 
 function Skills() {
   const [activeCat, setActiveCat] = useState(0);
+  const { t } = useLanguage();
 
   return (
     <section
       id="skills"
-      className="min-h-screen w-full flex flex-col items-center justify-center px-4 md:px-12 lg:px-16 pt-20 pb-8 md:pt-24 overflow-hidden relative"
+      className="section-snap min-h-dvh w-full flex flex-col items-center justify-center px-4 md:px-12 lg:px-16 pt-24 pb-12 overflow-x-clip relative"
     >
       {/* Decorative background glows consistent with other sections */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-500/[0.04] rounded-full blur-[120px] pointer-events-none -z-10" />
@@ -142,19 +144,19 @@ function Skills() {
         {/* Header */}
         <div className="text-center mb-5 md:mb-8 lg:mb-10 flex flex-col items-center">
           <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors duration-300">
-            Mi <span className="text-cyan-500">Tech Stack</span>
+            {t("skills.titleA")} <span className="text-cyan-500">{t("skills.titleB")}</span>
           </h2>
           <div className="h-1 w-16 bg-cyan-500/20 mx-auto mt-4 rounded-full" />
           <p className="mt-4 flex items-center gap-2 text-xs md:text-sm text-slate-500 dark:text-slate-400">
             <span className="w-3 h-3 rounded border border-cyan-500/30 bg-cyan-500/[0.07]" />
-            Stack principal, el que uso a diario
+            {t("skills.legend")}
           </p>
         </div>
 
-        <div className="md:hidden w-full min-w-0 pr-[3.25rem]">
+        <div className="md:hidden w-full min-w-0">
           <div
             role="tablist"
-            aria-label="Categorías"
+            aria-label={t("skills.categories")}
             className="flex gap-2 overflow-x-auto no-scrollbar mb-3 pb-1"
           >
             {categories.map((cat, i) => (

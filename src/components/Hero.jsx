@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { Typewriter } from "react-simple-typewriter";
 import { FaEye } from "react-icons/fa";
 import SiteViewsCounter from "./SiteViewsCounter";
+import { useLanguage } from "../i18n/languageContext";
 
 function Hero({ showXmas = false }) {
   const [lastCommit, setLastCommit] = useState(null);
+  const { lang, t } = useLanguage();
 
   useEffect(() => {
     fetch(
@@ -30,7 +32,7 @@ function Hero({ showXmas = false }) {
   return (
     <section
       id="home"
-      className="min-h-screen flex flex-col md:flex-row items-center justify-center px-8 pt-20 transition-colors duration-300"
+      className="section-snap min-h-dvh flex flex-col md:flex-row items-center justify-center px-8 pt-20 pb-8 transition-colors duration-300"
     >
       {/* Imagen izquierda */}
       <div className="flex-1 flex justify-center mt-8 mb-8 md:mb-0 md:mt-0">
@@ -38,7 +40,7 @@ function Hero({ showXmas = false }) {
           <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-full rounded-full bg-slate-200 dark:bg-gray-700 transition-colors duration-300"></div>
           <img
             src={showXmas ? "/images/profile-navidad.webp" : "/images/profile.webp"}
-            alt="Foto de perfil"
+            alt={t("hero.profileAlt")}
             width="320"
             height="320"
             fetchPriority="high"
@@ -53,22 +55,17 @@ function Hero({ showXmas = false }) {
       <div className="flex-1 text-center md:text-left">
         {showXmas && (
           <p className="inline-block mb-3 px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300 border border-red-200 dark:border-red-500/30 animate-fadeIn">
-            🎄 ¡Felices fiestas!
+            {t("hero.xmas")}
           </p>
         )}
 
-        <h2 className="text-xl md:text-2xl font-light mb-2 text-slate-600 dark:text-gray-300">Soy</h2>
+        <h2 className="text-xl md:text-2xl font-light mb-2 text-slate-600 dark:text-gray-300">{t("hero.greeting")}</h2>
 
         <h1 className="text-4xl md:text-6xl font-bold mb-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
           <span className="text-cyan-600 dark:text-cyan-500">
             <Typewriter
-              words={[
-                "Andres Yate",
-                "BgYato",
-                "Desarrollador",
-                "Programador",
-                "Peaceful",
-              ]}
+              key={lang}
+              words={t("hero.words")}
               loop={true}
               cursor
               cursorStyle="|"
@@ -81,9 +78,9 @@ function Hero({ showXmas = false }) {
 
         {/* Subtítulo */}
         <p className="text-slate-600 dark:text-gray-300 text-lg md:text-xl mb-8 animate-fadeIn transition-colors duration-300">
-          y este es mi <span className="text-cyan-600 dark:text-cyan-400 font-semibold">portafolio</span>.<br />
-          ¿Quieres conocerme? <span className="italic">
-            Desliza para más
+          {t("hero.line1")} <span className="text-cyan-600 dark:text-cyan-400 font-semibold">{t("hero.portfolio")}</span>.<br />
+          {t("hero.line2")} <span className="italic">
+            {t("hero.scroll")}
           </span>{" "}
           👇
         </p>
@@ -93,19 +90,19 @@ function Hero({ showXmas = false }) {
             href="#contact"
             className="px-6 py-3 border border-cyan-600 dark:border-cyan-500 text-cyan-700 dark:text-cyan-400 rounded-lg hover:bg-cyan-50 dark:hover:bg-cyan-500 dark:hover:text-black transition"
           >
-            Contactar
+            {t("hero.contact")}
           </a>
           <a
             href="#about"
             className="px-6 py-3 border border-slate-300 dark:border-gray-500 text-slate-600 dark:text-gray-300 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-600 transition"
           >
-            Continuar
+            {t("hero.continue")}
           </a>
 
           {/* Contador de visitas */}
           <div className="px-6 py-3 border border-slate-300 dark:border-gray-600 text-slate-600 dark:text-gray-300 bg-white/50 dark:bg-transparent rounded-lg flex items-center gap-3 select-none transition-colors duration-300">
             <FaEye className="text-cyan-600 dark:text-cyan-500" />
-            <span>Vistas:</span>
+            <span>{t("hero.views")}</span>
             <SiteViewsCounter
               projectName="portfolio-bgyato-v1"
               className="text-cyan-700 dark:text-cyan-400 font-bold font-mono"
@@ -119,15 +116,15 @@ function Hero({ showXmas = false }) {
         {lastCommit && (
           <div className="text-sm text-slate-500 dark:text-gray-400 mt-4 transition-colors duration-300">
             <p>
-              Última actualización:{" "}
+              {t("hero.lastUpdate")}{" "}
               <span className="text-cyan-600 dark:text-cyan-400 font-medium">
-                {new Date(lastCommit.date).toLocaleDateString()}
+                {new Date(lastCommit.date).toLocaleDateString(lang === "es" ? "es-CO" : "en-US")}
               </span>
             </p>
 
             {/* Solo desktop */}
             <p className="hidden md:block">
-              Razón: <span className="italic">“{lastCommit.message}”</span>
+              {t("hero.reason")} <span className="italic">“{lastCommit.message}”</span>
               {" · "}
               <a
                 href={lastCommit.url}
@@ -135,7 +132,7 @@ function Hero({ showXmas = false }) {
                 rel="noopener noreferrer"
                 className="text-cyan-600 dark:text-cyan-500 hover:text-cyan-500 dark:hover:text-cyan-300 underline underline-offset-2"
               >
-                ver commit
+                {t("hero.seeCommit")}
               </a>
             </p>
           </div>

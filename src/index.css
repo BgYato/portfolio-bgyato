@@ -3,6 +3,42 @@
 
 html {
   scroll-behavior: smooth;
+  /* Ajuste suave a cada sección: solo "engancha" cuando el scroll
+     termina cerca del inicio de una, sin bloquear el scroll libre. */
+  scroll-snap-type: y proximity;
+}
+
+.section-snap {
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Panel de detalle de proyecto: sube en móvil, entra por la derecha en escritorio */
+@keyframes drawer-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes drawer-left {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.drawer-panel {
+  animation: drawer-up 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 640px) {
+  .drawer-panel {
+    animation-name: drawer-left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer-panel {
+    animation: none;
+  }
 }
 
 /* Estilo general del scrollbar */

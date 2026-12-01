@@ -1,58 +1,18 @@
+// summary: una línea para la tarjeta. description: texto completo del detalle.
+// featured: se muestra en la vista inicial (los demás aparecen con "Ver todos").
 export const projects = [
   {
-    title: "OTAVO - eCommerce",
-    description:
-      "Mi primer proyecto creado para una software de ventas para una empresa de bolsos y accesorios para motociclistas.",
-    tech: ["PHP", "Bootstrap", "MySQL"],
-    github: "https://github.com/BgYato/OTAVO-web.git",
-    image: "/images/projects/otavo.webp",
-  },
-  {
-    title: "OPT - TexOne",
-    description:
-      "OPT es un rastreador de pedidos para TexOne que permite un seguimiento detallado de cada orden, facilitando el control tanto para trabajadores como para clientes.",
-    tech: [
-      "Spring Boot",
-      "MySQL",
-      "HTML",
-      "CSS",
-      "JavaScript",
-      "TailwindCSS",
-      "Java",
-    ],
-    github: "https://github.com/TexOne-OPT",
-    image: "/images/projects/opt-texone.webp",
-  },
-  {
-    title: "LaPlace Transform - APP",
-    description:
-      "Este proyecto es una aplicación web que permite calcular la Transformada de Laplace y su inversa para funciones matemáticas, proyecto academico para la ingeniería.",
-    tech: ["React", "Vite", "Flask", "Python", "TailwindCSS", "SimPy"],
-    github: "https://github.com/BgYato/LaPlace-Transform-App.git",
-    demo: "https://laplace.bgyato.com/",
-    image: "/images/projects/laplace.webp",
-  },
-  {
-    title: "Our Projects",
-    description:
-      "Este proyecto es un software de gestión de proyectos enfocado en metodologías SCRUM. Fue presentado como MVP para la ingeniería de sistemas, actualmente en construccion privada.",
-    tech: [
-      "Java",
-      "Spring Boot",
-      "MySQL",
-      "JavaScript",
-      "React",
-      "Vite",
-      "TailwindCSS",
-      "Redis",
-    ],
-    github: null,
-    image: "/images/projects/our-projects.webp",
-  },
-  {
+    slug: "ourdevices",
     title: "OurDevices",
-    description:
-      "Plataforma para gestionar dispositivos desde un dashboard web, una aplicación móvil y un cliente de escritorio, conectados a una API REST con autenticación y telemetría.",
+    featured: true,
+    summary: {
+      es: "Gestión de dispositivos desde web, móvil y escritorio sobre una API REST.",
+      en: "Device management from web, mobile and desktop on top of a REST API.",
+    },
+    description: {
+      es: "Plataforma para gestionar dispositivos desde un dashboard web, una aplicación móvil y un cliente de escritorio, conectados a una API REST con autenticación y telemetría.",
+      en: "Platform to manage devices from a web dashboard, a mobile app and a desktop client, all connected to a REST API with authentication and telemetry.",
+    },
     tech: [
       "Java",
       "Spring Boot",
@@ -70,17 +30,17 @@ export const projects = [
     imageFit: "contain",
   },
   {
-    title: "Antioquia RP - PCU (User Control Panel)",
-    description:
-      "Plataforma web integral para la gestión de usuarios y administración de servidores MTA:SA. Permite a los jugadores gestionar sus estadísticas, inventarios y propiedades en tiempo real, integrando una arquitectura de controladores y modelos en PHP con comunicación directa al servidor de juego.",
-    tech: ["PHP", "JavaScript", "MySQL", "CSS", "MTA:SA API", "Bootstrap"],
-    github: "https://github.com/BgYato/antioquiaroleplaymta",
-    image: "/images/projects/antioquia-rp.webp",
-  },
-  {
+    slug: "authenticator-2fa",
     title: "Authenticator 2FA",
-    description:
-      "Extensión de navegador para importar y usar códigos TOTP/HOTP. Protege las cuentas en una bóveda cifrada local con AES-GCM y permite importar códigos desde QR, enlaces o claves.",
+    featured: true,
+    summary: {
+      es: "Extensión de navegador para códigos 2FA con bóveda cifrada local.",
+      en: "Browser extension for 2FA codes with a locally encrypted vault.",
+    },
+    description: {
+      es: "Extensión de navegador para importar y usar códigos TOTP/HOTP. Protege las cuentas en una bóveda cifrada local con AES-GCM y permite importar códigos desde QR, enlaces o claves.",
+      en: "Browser extension to import and use TOTP/HOTP codes. It protects accounts in a local vault encrypted with AES-GCM and can import codes from QR codes, links or keys.",
+    },
     tech: [
       "JavaScript",
       "Chrome Extensions API",
@@ -92,5 +52,99 @@ export const projects = [
     ],
     github: "https://github.com/BgYato/authenticator-2fa-extension",
     image: "/images/authenticator-2fa.png",
+  },
+  {
+    slug: "laplace",
+    title: "LaPlace Transform - APP",
+    featured: true,
+    summary: {
+      es: "Calculadora web de la Transformada de Laplace y su inversa.",
+      en: "Web calculator for the Laplace Transform and its inverse.",
+    },
+    description: {
+      es: "Aplicación web que permite calcular la Transformada de Laplace y su inversa para funciones matemáticas. Proyecto académico para la ingeniería.",
+      en: "Web application that computes the Laplace Transform and its inverse for mathematical functions. Academic project for my engineering degree.",
+    },
+    tech: ["React", "Vite", "Flask", "Python", "TailwindCSS", "SimPy"],
+    github: "https://github.com/BgYato/LaPlace-Transform-App.git",
+    demo: "https://laplace.bgyato.com/",
+    image: "/images/projects/laplace.webp",
+  },
+  {
+    slug: "our-projects",
+    title: "Our Projects",
+    summary: {
+      es: "Gestor de proyectos enfocado en SCRUM, presentado como MVP.",
+      en: "SCRUM-focused project management tool, presented as an MVP.",
+    },
+    description: {
+      es: "Software de gestión de proyectos enfocado en metodologías SCRUM. Fue presentado como MVP para la ingeniería de sistemas y actualmente está en construcción privada.",
+      en: "Project management software focused on SCRUM methodologies. It was presented as an MVP for my systems engineering degree and is currently under private development.",
+    },
+    tech: [
+      "Java",
+      "Spring Boot",
+      "MySQL",
+      "JavaScript",
+      "React",
+      "Vite",
+      "TailwindCSS",
+      "Redis",
+    ],
+    github: null,
+    image: "/images/projects/our-projects.webp",
+  },
+  {
+    slug: "antioquia-rp",
+    title: "Antioquia RP - PCU",
+    summary: {
+      es: "Panel de usuarios en tiempo real para un servidor de MTA:SA.",
+      en: "Real-time user control panel for an MTA:SA game server.",
+    },
+    description: {
+      es: "Plataforma web integral (User Control Panel) para la gestión de usuarios y administración de servidores MTA:SA. Permite a los jugadores gestionar sus estadísticas, inventarios y propiedades en tiempo real, integrando una arquitectura de controladores y modelos en PHP con comunicación directa al servidor de juego.",
+      en: "Full web platform (User Control Panel) for user management and administration of MTA:SA servers. Players can manage their stats, inventories and properties in real time, built on a PHP controller/model architecture that talks directly to the game server.",
+    },
+    tech: ["PHP", "JavaScript", "MySQL", "CSS", "MTA:SA API", "Bootstrap"],
+    github: "https://github.com/BgYato/antioquiaroleplaymta",
+    image: "/images/projects/antioquia-rp.webp",
+  },
+  {
+    slug: "opt-texone",
+    title: "OPT - TexOne",
+    summary: {
+      es: "Rastreador de pedidos para trabajadores y clientes de TexOne.",
+      en: "Order tracker for TexOne staff and customers.",
+    },
+    description: {
+      es: "OPT es un rastreador de pedidos para TexOne que permite un seguimiento detallado de cada orden, facilitando el control tanto para trabajadores como para clientes.",
+      en: "OPT is an order tracker for TexOne that provides detailed tracking of every order, making it easier for both staff and customers to stay in control.",
+    },
+    tech: [
+      "Spring Boot",
+      "Java",
+      "MySQL",
+      "JavaScript",
+      "TailwindCSS",
+      "HTML",
+      "CSS",
+    ],
+    github: "https://github.com/TexOne-OPT",
+    image: "/images/projects/opt-texone.webp",
+  },
+  {
+    slug: "otavo",
+    title: "OTAVO - eCommerce",
+    summary: {
+      es: "Mi primer proyecto: software de ventas para accesorios de moto.",
+      en: "My first project: sales software for motorcycle accessories.",
+    },
+    description: {
+      es: "Mi primer proyecto: un software de ventas para una empresa de bolsos y accesorios para motociclistas.",
+      en: "My first project: sales software for a company selling bags and accessories for motorcyclists.",
+    },
+    tech: ["PHP", "Bootstrap", "MySQL"],
+    github: "https://github.com/BgYato/OTAVO-web.git",
+    image: "/images/projects/otavo.webp",
   },
 ];

@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { events } from "../utils/eventsData";
 import { FaChevronLeft, FaChevronRight, FaTimes } from "react-icons/fa";
+import { useLanguage } from "../i18n/languageContext";
 
-function Timeline({ isClickable, setIsClickable }) {
+function Timeline({ onLightboxChange = () => {} }) {
+  const { t, tr } = useLanguage();
   const [selected, setSelected] = useState(events[0]);
   const [imageIndex, setImageIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -53,13 +55,13 @@ function Timeline({ isClickable, setIsClickable }) {
 
   const openLightbox = () => {
     setIsOpen(true);
-    setIsClickable(false);
+    onLightboxChange(true);
     stopInterval();
   };
 
   const closeLightbox = () => {
     setIsOpen(false);
-    setIsClickable(true);
+    onLightboxChange(false);
     startInterval();
   };
 
@@ -81,14 +83,14 @@ function Timeline({ isClickable, setIsClickable }) {
   return (
     <section
       id="timeline"
-      className="h-screen flex flex-col items-center justify-center px-4 md:px-8 relative overflow-hidden py-8 md:py-20"
+      className="section-snap min-h-dvh flex flex-col items-center justify-center px-4 md:px-8 relative overflow-x-clip pt-24 pb-12"
     >
       {/* Background Decorative Element */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-cyan-500/5 rounded-full blur-[120px] pointer-events-none -z-10" />
 
-      <div className="text-center mb-12 lg:mb-20">
+      <div className="text-center mb-10 lg:mb-14">
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors duration-300">
-          Mi <span className="text-cyan-500">Trayectoria</span>
+          {t("timeline.titleA")} <span className="text-cyan-500">{t("timeline.titleB")}</span>
         </h2>
         <div className="h-1 w-16 bg-cyan-500/20 mx-auto mt-4 rounded-full" />
       </div>
@@ -108,7 +110,7 @@ function Timeline({ isClickable, setIsClickable }) {
 
         <div className="flex justify-between w-full relative z-10">
           {events.map((e, i) => {
-            const isActive = selected?.year === e.year;
+            const isActive = selected === e;
             return (
               <button
                 key={i}
@@ -139,14 +141,14 @@ function Timeline({ isClickable, setIsClickable }) {
                       : "text-slate-500 group-hover:text-slate-800 dark:text-slate-500 dark:group-hover:text-slate-300"
                   }`}
                 >
-                  {e.year}
+                  {tr(e.year)}
                 </span>
                 
                 {/* Year Badge on Hover */}
                 {!isActive && (
                   <div className="absolute -top-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
                      <span className="text-[10px] bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-1 px-2 rounded border border-slate-200 dark:border-slate-700 shadow-md">
-                        {e.year}
+                        {tr(e.year)}
                      </span>
                   </div>
                 )}
@@ -158,7 +160,7 @@ function Timeline({ isClickable, setIsClickable }) {
 
       {/* Panel de Contenido */}
       <div
-        key={selected?.year || "empty"}
+        key={events.indexOf(selected)}
         className="w-full max-w-5xl animate-fadeIn"
       >
         {selected ? (
@@ -174,7 +176,7 @@ function Timeline({ isClickable, setIsClickable }) {
                     {selected.images[imageIndex] ? (
                       <img
                         src={selected.images[imageIndex]}
-                        alt={selected.year}
+                        alt={tr(selected.year)}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover/image:scale-105 cursor-zoom-in"
@@ -183,7 +185,7 @@ function Timeline({ isClickable, setIsClickable }) {
                     ) : (
                       <div className="flex items-center justify-center h-full w-full">
                         <span className="text-slate-500 italic text-sm">
-                          Sin imagen disponible
+                          {t("timeline.noImage")}
                         </span>
                       </div>
                     )}
@@ -208,12 +210,14 @@ function Timeline({ isClickable, setIsClickable }) {
                     <div className="absolute inset-x-2 top-1/2 -translate-y-1/2 flex justify-between opacity-0 group-hover/image:opacity-100 transition-opacity">
                       <button
                         onClick={prevImage}
+                        aria-label={t("timeline.prev")}
                         className="bg-slate-900/60 backdrop-blur-md p-2 rounded-full text-slate-300 hover:text-white border border-slate-700 hover:border-cyan-500/50 transition cursor-pointer"
                       >
                         <FaChevronLeft size={14} />
                       </button>
                       <button
                         onClick={nextImage}
+                        aria-label={t("timeline.next")}
                         className="bg-slate-900/60 backdrop-blur-md p-2 rounded-full text-slate-300 hover:text-white border border-slate-700 hover:border-cyan-500/50 transition cursor-pointer"
                       >
                         <FaChevronRight size={14} />
@@ -227,22 +231,22 @@ function Timeline({ isClickable, setIsClickable }) {
               <div className="flex flex-col">
                 <div className="flex items-center space-x-3 mb-3 md:mb-4">
                   <span className="text-[10px] md:text-xs font-bold tracking-widest text-cyan-600 dark:text-cyan-400 uppercase px-2 py-0.5 md:px-3 md:py-1 bg-cyan-100 dark:bg-cyan-950/30 border border-cyan-300 dark:border-cyan-500/20 rounded-full">
-                    Evento
+                    {t("timeline.event")}
                   </span>
                   <h3 className="text-xl md:text-3xl font-bold text-slate-800 dark:text-white transition-colors duration-300">
-                    {selected.year}
+                    {tr(selected.year)}
                   </h3>
                 </div>
                 
                 <p className="text-slate-600 dark:text-slate-300 text-sm md:text-lg leading-relaxed mb-4 md:mb-8 transition-colors duration-300">
-                  {selected.description}
+                  {tr(selected.description)}
                 </p>
 
                 {selected.highlights && (
                   <div className="space-y-2 md:space-y-4">
-                    <h4 className="text-[10px] md:text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2 md:mb-4">Hitos Clave</h4>
+                    <h4 className="text-[10px] md:text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2 md:mb-4">{t("timeline.milestones")}</h4>
                     <ul className="grid gap-2 md:gap-3">
-                      {selected.highlights.map((h, idx) => (
+                      {tr(selected.highlights).map((h, idx) => (
                         <li
                           key={idx}
                           className="flex items-start group/li"
@@ -262,7 +266,7 @@ function Timeline({ isClickable, setIsClickable }) {
         ) : (
           <div className="bg-slate-100 dark:bg-slate-900/20 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-20 text-center transition-colors duration-300">
             <p className="text-slate-600 dark:text-slate-500 italic">
-              Explora mi viaje académico y profesional seleccionando un hito en la línea.
+              {t("timeline.empty")}
             </p>
           </div>
         )}
@@ -272,7 +276,9 @@ function Timeline({ isClickable, setIsClickable }) {
       {isOpen && (
         <div className="fixed inset-0 bg-slate-950/95 flex items-center justify-center z-[100] animate-fadeIn backdrop-blur-sm">
           <button
+            type="button"
             onClick={closeLightbox}
+            aria-label={t("timeline.close")}
             className="absolute top-8 right-8 text-slate-400 hover:text-white transition-colors cursor-pointer p-2 hover:bg-slate-800 rounded-full"
           >
             <FaTimes size={32} />
@@ -281,13 +287,13 @@ function Timeline({ isClickable, setIsClickable }) {
           <div className="relative max-w-7xl max-h-[85vh] p-4 flex flex-col items-center">
              <img
               src={selected.images[imageIndex]}
-              alt={selected.year}
+              alt={tr(selected.year)}
               decoding="async"
               className="max-h-full max-w-full object-contain rounded-lg shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-slate-800"
             />
             
             <div className="mt-6 text-center">
-               <p className="text-slate-400 text-sm font-medium">{selected.year} — Imagen {imageIndex + 1} de {selected.images.length}</p>
+               <p className="text-slate-400 text-sm font-medium">{tr(selected.year)} — {t("timeline.imageOf")(imageIndex + 1, selected.images.length)}</p>
             </div>
           </div>
 
@@ -295,12 +301,14 @@ function Timeline({ isClickable, setIsClickable }) {
             <>
               <button
                 onClick={prevImage}
+                aria-label={t("timeline.prev")}
                 className="cursor-pointer absolute top-1/2 left-8 -translate-y-1/2 bg-slate-900/80 backdrop-blur-md p-4 rounded-full text-white border border-slate-700 hover:border-cyan-500 transition shadow-xl"
               >
                 <FaChevronLeft size={24} />
               </button>
               <button
                 onClick={nextImage}
+                aria-label={t("timeline.next")}
                 className="cursor-pointer absolute top-1/2 right-8 -translate-y-1/2 bg-slate-900/80 backdrop-blur-md p-4 rounded-full text-white border border-slate-700 hover:border-cyan-500 transition shadow-xl"
               >
                 <FaChevronRight size={24} />
