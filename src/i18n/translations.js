@@ -18,8 +18,6 @@ export const translations = {
       openMenu: "Abrir menú",
       closeMenu: "Cerrar menú",
       switchLang: "Switch to English",
-      xmasOn: "Activar efectos navideños",
-      xmasOff: "Desactivar efectos navideños",
     },
     hero: {
       greeting: "Soy",
@@ -35,7 +33,6 @@ export const translations = {
       reason: "Razón:",
       seeCommit: "ver commit",
       profileAlt: "Foto de perfil",
-      xmas: "🎄 ¡Felices fiestas!",
     },
     about: {
       titleA: "Sobre",
@@ -117,8 +114,6 @@ export const translations = {
       openMenu: "Open menu",
       closeMenu: "Close menu",
       switchLang: "Cambiar a español",
-      xmasOn: "Turn on holiday effects",
-      xmasOff: "Turn off holiday effects",
     },
     hero: {
       greeting: "I'm",
@@ -134,7 +129,6 @@ export const translations = {
       reason: "Reason:",
       seeCommit: "see commit",
       profileAlt: "Profile picture",
-      xmas: "🎄 Happy holidays!",
     },
     about: {
       titleA: "About",

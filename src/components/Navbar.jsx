@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
-import { FaBars, FaTimes, FaSun, FaMoon, FaRegSnowflake } from "react-icons/fa";
-import ChristmasLights from "./christmas/ChristmasLights";
+import { FaBars, FaTimes, FaSun, FaMoon } from "react-icons/fa";
 import { useLanguage } from "../i18n/languageContext";
 
 const SECTION_IDS = ["home", "about", "skills", "projects", "experience", "cv", "contact"];
 
-function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
+function Navbar({ isDarkMode, toggleTheme }) {
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const { lang, toggleLang, t } = useLanguage();
@@ -62,19 +61,6 @@ function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
     </button>
   );
 
-  const xmasButton = isXmas && (
-    <button
-      onClick={toggleXmas}
-      className="cursor-pointer p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition text-xl"
-      aria-label={xmasEnabled ? t("nav.xmasOff") : t("nav.xmasOn")}
-      title={xmasEnabled ? t("nav.xmasOff") : t("nav.xmasOn")}
-    >
-      <FaRegSnowflake
-        className={xmasEnabled ? "text-sky-500 dark:text-sky-300" : "text-slate-400 dark:text-gray-500"}
-      />
-    </button>
-  );
-
   return (
     <nav className="fixed top-0 left-0 w-full bg-white/80 dark:bg-black/30 backdrop-blur-md z-50 transition-colors duration-300 border-b border-gray-200 dark:border-transparent">
       <div className="max-w-6xl mx-auto px-4 flex justify-between items-center py-4">
@@ -111,7 +97,6 @@ function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
           </ul>
           
           {langButton}
-          {xmasButton}
           <button
             onClick={toggleTheme}
             className="cursor-pointer p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition"
@@ -124,7 +109,6 @@ function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
         {/* Controles para Móvil */}
         <div className="lg:hidden flex items-center space-x-2 relative z-50">
           {langButton}
-          {xmasButton}
           <button
             onClick={toggleTheme}
             className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition text-xl"
@@ -144,8 +128,6 @@ function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
           </button>
         </div>
       </div>
-
-      {isXmas && xmasEnabled && !open && <ChristmasLights />}
 
       {/* Menú Móvil */}
       {open && (

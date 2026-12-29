@@ -4,7 +4,7 @@ import { FaEye } from "react-icons/fa";
 import SiteViewsCounter from "./SiteViewsCounter";
 import { useLanguage } from "../i18n/languageContext";
 
-function Hero({ showXmas = false }) {
+function Hero() {
   const [lastCommit, setLastCommit] = useState(null);
   const { lang, t } = useLanguage();
 
@@ -39,7 +39,7 @@ function Hero({ showXmas = false }) {
         <div className="relative w-64 h-64 md:w-80 md:h-80">
           <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-full rounded-full bg-slate-200 dark:bg-gray-700 transition-colors duration-300"></div>
           <img
-            src={showXmas ? "/images/profile-navidad.webp" : "/images/profile.webp"}
+            src="/images/profile.webp"
             alt={t("hero.profileAlt")}
             width="320"
             height="320"
@@ -53,12 +53,6 @@ function Hero({ showXmas = false }) {
 
       {/* Texto derecha */}
       <div className="flex-1 text-center md:text-left">
-        {showXmas && (
-          <p className="inline-block mb-3 px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300 border border-red-200 dark:border-red-500/30 animate-fadeIn">
-            {t("hero.xmas")}
-          </p>
-        )}
-
         <h2 className="text-xl md:text-2xl font-light mb-2 text-slate-600 dark:text-gray-300">{t("hero.greeting")}</h2>
 
         <h1 className="text-4xl md:text-6xl font-bold mb-4 text-slate-800 dark:text-slate-100 transition-colors duration-300">
