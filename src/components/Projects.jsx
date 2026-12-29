@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FaTimes, FaGithub, FaExternalLinkAlt, FaLock, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { projects } from "../utils/projectsData";
 import { useLanguage } from "../i18n/languageContext";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 
 const HASH_PREFIX = "#proyecto-";
 const findBySlugInHash = () =>
@@ -223,6 +224,7 @@ function Projects() {
   // true si el panel se abrió con un clic (hay una entrada en el historial)
   const openedHereRef = useRef(false);
   const touchStartX = useRef(null);
+  const headerRef = useScrollReveal();
 
   const pageCount = Math.ceil(projects.length / perPage);
   const currentPage = Math.min(page, pageCount - 1);
@@ -284,7 +286,7 @@ function Projects() {
       id="projects"
       className="section-snap min-h-dvh flex flex-col items-center justify-center px-6 md:px-8 pt-20 sm:pt-24 pb-6 sm:pb-10"
     >
-      <div className="text-center mb-5 md:mb-8">
+      <div ref={headerRef} className="sr text-center mb-5 md:mb-8">
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors duration-300">
           {t("projects.titleA")} <span className="text-cyan-500">{t("projects.titleB")}</span>
         </h2>

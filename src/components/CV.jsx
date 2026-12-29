@@ -4,15 +4,18 @@ const cvPreviewUrl = `https://drive.google.com/file/d/${driveFileId}/preview`;
 const cvDownloadUrl = `https://drive.google.com/uc?export=download&id=${driveFileId}`;
 
 import { useLanguage } from "../i18n/languageContext";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 
 function CV() {
   const { t } = useLanguage();
+  const headerRef = useScrollReveal();
+  const contentRef = useScrollReveal();
   return (
     <section
       id="cv"
       className="section-snap min-h-dvh flex flex-col items-center justify-center px-8 pt-24 pb-12"
     >
-      <div className="text-center mb-8 lg:mb-12">
+      <div ref={headerRef} className="sr text-center mb-8 lg:mb-12">
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors duration-300">
           {t("cv.titleA")} <span className="text-cyan-500">{t("cv.titleB")}</span>
         </h2>
@@ -23,7 +26,7 @@ function CV() {
         {t("cv.text")}
       </p>
 
-      <div className="grid md:grid-cols-2 gap-10 items-center w-full max-w-6xl">
+      <div ref={contentRef} className="sr grid md:grid-cols-2 gap-10 items-center w-full max-w-6xl" style={{ transitionDelay: "100ms" }}>
         <div className="flex flex-col space-y-4">
           <a
             href={cvPreviewUrl}

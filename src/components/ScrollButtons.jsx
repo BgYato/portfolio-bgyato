@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { useLanguage } from "../i18n/languageContext";
 
-const SECTIONS = ["home", "about", "skills", "projects", "timeline", "cv", "contact"];
+const SECTIONS = ["home", "about", "skills", "projects", "experience", "cv", "contact"];
 
 // Botones de "sección anterior / siguiente".
 // El scroll en sí es nativo (rueda, touchpad, táctil y teclado) y el

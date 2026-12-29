@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { events } from "../utils/eventsData";
 import { FaChevronLeft, FaChevronRight, FaTimes } from "react-icons/fa";
 import { useLanguage } from "../i18n/languageContext";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 
 function Timeline({ onLightboxChange = () => {} }) {
   const { t, tr } = useLanguage();
@@ -9,6 +10,7 @@ function Timeline({ onLightboxChange = () => {} }) {
   const [imageIndex, setImageIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const intervalRef = useRef(null);
+  const headerRef = useScrollReveal();
 
   const stopInterval = () => {
     if (intervalRef.current) {
@@ -88,7 +90,7 @@ function Timeline({ onLightboxChange = () => {} }) {
       {/* Background Decorative Element */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-cyan-500/5 rounded-full blur-[120px] pointer-events-none -z-10" />
 
-      <div className="text-center mb-10 lg:mb-14">
+      <div ref={headerRef} className="sr text-center mb-10 lg:mb-14">
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors duration-300">
           {t("timeline.titleA")} <span className="text-cyan-500">{t("timeline.titleB")}</span>
         </h2>

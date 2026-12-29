@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { skills } from "../utils/skillsData";
 import { useLanguage } from "../i18n/languageContext";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 
 const hexToRgb = (hex) => {
   if (typeof hex !== "string") return null;
@@ -130,6 +131,7 @@ function CategoryCard({ cat, delay = 0, className = "" }) {
 function Skills() {
   const [activeCat, setActiveCat] = useState(0);
   const { t } = useLanguage();
+  const revealRef = useScrollReveal();
 
   return (
     <section
@@ -140,7 +142,7 @@ function Skills() {
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-500/[0.04] rounded-full blur-[120px] pointer-events-none -z-10" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-500/[0.04] rounded-full blur-[120px] pointer-events-none -z-10" />
 
-      <div className="max-w-6xl w-full flex flex-col items-center">
+      <div ref={revealRef} className="sr max-w-6xl w-full flex flex-col items-center">
         {/* Header */}
         <div className="text-center mb-5 md:mb-8 lg:mb-10 flex flex-col items-center">
           <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors duration-300">

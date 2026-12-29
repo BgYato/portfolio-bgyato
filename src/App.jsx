@@ -9,14 +9,13 @@ import { useLanguage } from "./i18n/languageContext";
 import { useState, lazy, Suspense, useEffect } from "react";
 
 const Projects = lazy(() => import("./components/Projects"));
-const Timeline = lazy(() => import("./components/Timeline"));
+const Experience = lazy(() => import("./components/Experience"));
 const CV = lazy(() => import("./components/CV"));
 const Contact = lazy(() => import("./components/Contact"));
 const Footer = lazy(() => import("./components/Footer"));
 
 function App() {
   const { t } = useLanguage();
-  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(true);
   const isXmas = isChristmasSeason();
   const [xmasEnabled, setXmasEnabled] = useState(() => {
@@ -79,13 +78,13 @@ function App() {
       
       <Suspense fallback={<div className="h-40 flex items-center justify-center">{t("common.loading")}</div>}>
         <Projects />
-        <Timeline onLightboxChange={setLightboxOpen} />
+        <Experience />
         <CV />
         <Contact />
         <Footer />
       </Suspense>
 
-      <ScrollButtons hidden={lightboxOpen} />
+      <ScrollButtons />
     </div>
   );
 }

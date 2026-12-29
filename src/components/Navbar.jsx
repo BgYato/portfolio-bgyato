@@ -1,13 +1,52 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FaBars, FaTimes, FaSun, FaMoon, FaRegSnowflake } from "react-icons/fa";
 import ChristmasLights from "./christmas/ChristmasLights";
 import { useLanguage } from "../i18n/languageContext";
 
+const SECTION_IDS = ["home", "about", "skills", "projects", "experience", "cv", "contact"];
+
 function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
   const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
   const { lang, toggleLang, t } = useLanguage();
 
-  const links = ["home", "about", "skills", "projects", "timeline", "cv", "contact"].map(
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: "-50% 0px -50% 0px" }
+    );
+
+    const observed = new Set();
+    const observeAll = () => {
+      SECTION_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && !observed.has(el)) {
+          observed.add(el);
+          observer.observe(el);
+        }
+      });
+      return observed.size === SECTION_IDS.length;
+    };
+
+    let mo = null;
+    if (!observeAll()) {
+      mo = new MutationObserver(() => {
+        if (observeAll()) mo.disconnect();
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      observer.disconnect();
+      mo?.disconnect();
+    };
+  }, []);
+
+  const links = ["home", "about", "skills", "projects", "experience", "cv", "contact"].map(
     (id) => ({ href: `#${id}`, label: t(`nav.${id}`) })
   );
 
@@ -46,17 +85,29 @@ function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
         {/* Enlaces de Navegación */}
         <div className="hidden lg:flex items-center space-x-4 lg:space-x-6">
           <ul className="flex space-x-6 lg:space-x-8 text-base lg:text-lg font-medium">
-            {links.map((link, i) => (
-              <li key={i}>
-                <a
-                  href={link.href}
-                  className="text-slate-700 hover:text-cyan-600 dark:text-gray-200 dark:hover:text-cyan-400 transition"
-                  onClick={() => setOpen(false)}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+            {links.map((link, i) => {
+              const isActive = link.href === `#${activeSection}`;
+              return (
+                <li key={i}>
+                  <a
+                    href={link.href}
+                    className={`relative pb-1 transition-colors duration-200 ${
+                      isActive
+                        ? "text-cyan-600 dark:text-cyan-400"
+                        : "text-slate-700 hover:text-cyan-600 dark:text-gray-200 dark:hover:text-cyan-400"
+                    }`}
+                    onClick={() => setOpen(false)}
+                  >
+                    {link.label}
+                    <span
+                      className={`absolute left-0 -bottom-0.5 h-0.5 bg-cyan-500 rounded-full transition-all duration-300 ${
+                        isActive ? "w-full" : "w-0"
+                      }`}
+                    />
+                  </a>
+                </li>
+              );
+            })}
           </ul>
           
           {langButton}
@@ -99,16 +150,23 @@ function Navbar({ isDarkMode, toggleTheme, isXmas, xmasEnabled, toggleXmas }) {
       {/* Menú Móvil */}
       {open && (
         <div className="lg:hidden bg-white/95 dark:bg-black/95 backdrop-blur-xl absolute top-0 left-0 w-full h-dvh flex flex-col justify-center items-center space-y-6 text-2xl transition-colors duration-300">
-          {links.map((link, i) => (
-            <a
-              key={i}
-              href={link.href}
-              className="text-slate-800 dark:text-gray-200 hover:text-cyan-600 dark:hover:text-cyan-400 transition font-medium"
-              onClick={() => setOpen(false)}
-            >
-              {link.label}
-            </a>
-          ))}
+          {links.map((link, i) => {
+            const isActive = link.href === `#${activeSection}`;
+            return (
+              <a
+                key={i}
+                href={link.href}
+                className={`transition font-medium ${
+                  isActive
+                    ? "text-cyan-600 dark:text-cyan-400"
+                    : "text-slate-800 dark:text-gray-200 hover:text-cyan-600 dark:hover:text-cyan-400"
+                }`}
+                onClick={() => setOpen(false)}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </div>
       )}
     </nav>

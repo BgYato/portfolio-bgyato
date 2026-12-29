@@ -26,6 +26,22 @@ html {
   }
 }
 
+/* ---------- Scroll Reveal ---------- */
+.sr {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.sr-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sr { opacity: 1; transform: none; transition: none; }
+}
+
 /* Panel de detalle de proyecto: sube en móvil, entra por la derecha en escritorio */
 @keyframes drawer-up {
   from { transform: translateY(100%); }
@@ -57,17 +73,29 @@ html {
 
 /* Fondo del track */
 ::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+.dark ::-webkit-scrollbar-track,
+.dark::-webkit-scrollbar-track {
   background: #111827;
 }
 
 /* La barrita */
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #06b6d4, #3b82f6);
+  background: linear-gradient(to bottom, #0891b2, #2563eb);
   border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb,
+.dark::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #06b6d4, #3b82f6);
 }
 
 /* Hover sobre la barrita */
 ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, #0e7490, #1d4ed8);
+}
+.dark ::-webkit-scrollbar-thumb:hover,
+.dark::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(to bottom, #0891b2, #2563eb);
 }
 
@@ -108,45 +136,6 @@ html {
 
 /* .about-title removed in favor of utility classes */
 
-.about-content {
-  z-index: 10;
-  max-width: 800px;
-  background: rgba(30, 41, 59, 0.6);
-  border: 1px solid rgba(34, 211, 238, 0.2);
-  backdrop-filter: blur(10px);
-  border-radius: 1rem;
-  padding: 2rem 2.5rem;
-  color: #d1d5db;
-  text-align: center;
-  box-shadow: 0 0 15px rgba(34, 211, 238, 0.1);
-}
-
-.about-content p {
-  font-size: 1.05rem;
-  line-height: 1.8;
-  margin-bottom: 1.5rem;
-}
-
-.highlight {
-  color: #06b6d4; /* cyan-500 */
-  font-weight: 600;
-}
-
-.about-quote {
-  margin-top: 2rem;
-  font-style: italic;
-  color: #93c5fd;
-  border-left: 3px solid #22d3ee;
-  padding-left: 1rem;
-  text-align: left;
-}
-
-.about-quote span {
-  display: block;
-  margin-top: 0.5rem;
-  color: #38bdf8;
-  font-size: 0.9rem;
-}
 
 /* Íconos flotantes */
 .floating-icons {

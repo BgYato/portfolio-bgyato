@@ -7,15 +7,18 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 import { useLanguage } from "../i18n/languageContext";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 
 function Contact() {
   const { t } = useLanguage();
+  const headerRef = useScrollReveal();
+  const linksRef = useScrollReveal();
   return (
     <section
       id="contact"
       className="section-snap min-h-dvh flex flex-col items-center justify-center px-8 pt-24 pb-12"
     >
-      <div className="text-center mb-12 lg:mb-20">
+      <div ref={headerRef} className="sr text-center mb-12 lg:mb-20">
         <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors duration-300">
           {t("contact.titleA")} <span className="text-cyan-500">{t("contact.titleB")}</span>
         </h2>
@@ -26,7 +29,7 @@ function Contact() {
         {t("contact.text")}
       </p>
 
-      <div className="flex flex-col md:flex-row gap-6 w-full max-w-3xl justify-center items-center">
+      <div ref={linksRef} className="sr flex flex-col md:flex-row gap-6 w-full max-w-3xl justify-center items-center" style={{ transitionDelay: "100ms" }}>
         <a
           href="https://www.linkedin.com/in/andres-felipe-yate-munoz-a177252a9/"
           target="_blank"
